@@ -1,0 +1,4 @@
+D:/Project/BP_pluto/build-pluto-clion/CMakeFiles/pluto_pocsag_tx.dir
+D:/Project/BP_pluto/build-pluto-clion/CMakeFiles/pluto_pocsag_gui.dir
+D:/Project/BP_pluto/build-pluto-clion/CMakeFiles/edit_cache.dir
+D:/Project/BP_pluto/build-pluto-clion/CMakeFiles/rebuild_cache.dir

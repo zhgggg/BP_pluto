@@ -1,0 +1,50 @@
+cmake_minimum_required(VERSION 3.16)
+
+project(bp_pluto LANGUAGES C)
+
+option(BP_PLUTO_NO_LIBIIO "Build dry-run/conversion tool without libiio" OFF)
+
+add_executable(pluto_pocsag_tx src/pluto_pocsag_tx.c)
+target_compile_features(pluto_pocsag_tx PRIVATE c_std_99)
+
+add_executable(pluto_pocsag_gui WIN32 src/pluto_pocsag_gui.c)
+target_compile_features(pluto_pocsag_gui PRIVATE c_std_99)
+
+if(MSVC)
+    target_compile_options(pluto_pocsag_tx PRIVATE /W4)
+    target_compile_options(pluto_pocsag_gui PRIVATE /W4)
+else()
+    target_compile_options(pluto_pocsag_tx PRIVATE -Wall -Wextra -pedantic)
+    target_compile_options(pluto_pocsag_gui PRIVATE -Wall -Wextra -pedantic)
+    target_link_libraries(pluto_pocsag_tx PRIVATE m)
+endif()
+
+if(WIN32)
+    target_link_libraries(pluto_pocsag_gui PRIVATE comctl32)
+endif()
+
+if(MINGW)
+    target_link_options(pluto_pocsag_tx PRIVATE -static -static-libgcc)
+    target_link_options(pluto_pocsag_gui PRIVATE -static -static-libgcc)
+endif()
+
+if(BP_PLUTO_NO_LIBIIO)
+    target_compile_definitions(pluto_pocsag_tx PRIVATE NO_LIBIIO)
+else()
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(LIBIIO QUIET IMPORTED_TARGET libiio)
+    endif()
+
+    if(TARGET PkgConfig::LIBIIO)
+        target_link_libraries(pluto_pocsag_tx PRIVATE PkgConfig::LIBIIO)
+    else()
+        find_path(LIBIIO_INCLUDE_DIR iio.h)
+        find_library(LIBIIO_LIBRARY iio)
+        if(NOT LIBIIO_INCLUDE_DIR OR NOT LIBIIO_LIBRARY)
+            message(FATAL_ERROR "libiio was not found. Install libiio development files or configure with -DBP_PLUTO_NO_LIBIIO=ON for dry-run only.")
+        endif()
+        target_include_directories(pluto_pocsag_tx PRIVATE "${LIBIIO_INCLUDE_DIR}")
+        target_link_libraries(pluto_pocsag_tx PRIVATE "${LIBIIO_LIBRARY}")
+    endif()
+endif()
